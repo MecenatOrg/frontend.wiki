@@ -37,8 +37,8 @@ export const selectCarRouteList = (name: string) => createSelector(...)
 In general, imports should use the resource absolute path. Relative paths should be used when importing resources within the component's scope.
 The order of imports should be:
 ●	Global libraries
-●	Everything starting with app/or server/, not being app/features/occasions
-●	Everything starting with app/features/occasions
+●	Everything starting with app/or server/, not being app/features/
+●	Everything starting with app/features/
 ●	All relative imports, these should be grouped accordingly.
 Please keep imports within each group in the alphabetical order. Example:
 ```
@@ -50,8 +50,7 @@ import React from 'react';
 import { Util } from 'server/request/util';
  
 // occasions resources
-import { SomeEnum } from 'app/features/occasions/enums';
-import { Background } from 'app/features/occasions/molecules';
+import { SomeEnum } from 'app/features/';
  
 // local resources
 import { MyInterface, Props } from './types';
@@ -140,7 +139,7 @@ Namely:
 \shared
     -- sharedFile.tsx
  
-occasions
+features
     -- feature1
         -- feature1File.tsx
         -- utils.ts
@@ -195,8 +194,7 @@ class Counter extends Component<Props, State> {
     }
 }
 ```
-## Styled-components vs CSS modules
-We use styled-components library, and that means we avoid using *.css/scss files as much as we can.
+## CSS styling
 CSS styling is done within the toolkit provided by the aforementioned library except for these cases:
 ●	there's a dynamic value provided from JS context potentially having 100+ of different variations, for example width calculated dynamically; in this case, it's better to put such a value into the style attribute, so that we won't have 100+ of new CSS classes injected dynamically into the page which is a potential performance issue.
 ●	the target element lies outside the React control, for example the <html> or <body> tag; for these we could have some global style setters.
@@ -247,137 +245,4 @@ interface Props {
     onClick(): void;
     color: Color;
 }
-```
-## State file
-We split pages into their "dumb" UI representation, and their "smart" part that has nothing to do with the actual UI.
-These are called container.tsx and state.tsx respectively. The latter one wraps the given UI and does everything necessary for state/data management.
-state.tsx
-```
-export function withState(WrappedComponent) {
-    return class StateInjector extends React.PureComponent<Props> {
-        static fetchData: FetchData = ({ dispatch }) => {
-            dispatch(new occasionsActions.LoadCars({ source: SOURCE }));
- 
-            return dispatch(
-                new WaitFor({
-                    actions: [occasionsActions.ActionTypes.LOADED_CARS]
-                })
-            );
-        };
- 
-        componentWillMount() {
-            this.props.resetFilters({ filterKeysToKeep: [] });
-        }
- 
-        componentDidMount() {
-            const { cars, loadCars } = this.props;
- 
-            if (!cars) {
-                loadCars();
-            }
-        }
- 
-        render() {
-            return <WrappedComponent {...this.props} />;
-        }
-    };
-}
- 
-export const mapDispatchToProps = (dispatch: Dispatch) => ({
-    loadCars: options => dispatch(new occasionsActions.LoadCars(options)),
-});
- 
-export const mapStateToProps = createStructuredSelector<
-    AppState,
-    Partial<ContainerProps> & Partial<Props>
->({
-    cars: selectors.selectCars
-});
- 
-const withConnect = connect(
-    mapStateToProps,
-    mapDispatchToProps
-);
- 
-export default compose(
-    withRouter,
-    withConnect,
-    withState
-);
-```
-container.tsx
-```
-export class Page extends React.PureComponent<ContainerProps> {
-    static defaultProps = {
-        loading: true,
-        cars: []
-    }
- 
-    render() {
-        const { cars, loading } = this.props;
-        return (
-            <Loader loading={loading}>
-                <CarList cars={cars} />
-            </Loader>
-        );
-    }
-}
-```
-index.ts
-```
-import Page from './container';
-import addState from './state';
- 
-export default addState(Page);
-```
- 
-# Performance pitfalls
-## PureComponent and children
-The children property is no different to any other property for a PureComponent. It means that if say you have <MyComponent> taking children and used like this:
-```
-<MyComponent>
-    <OtherComponent />
-</MyComponent>
-```
-Then all the benefits of PureComponent’s shallowCompare are gone. Every time the code above executes, it generates a new object instance for OtherComponent, and/or a new array of children if there are multiple children passed. Thus the prop is getting a new reference, thus our PureComponent just effectively became an ordinary Component (or even worse, since it does an unnecessary shallowCompare on every update).
-Solution is basically not use PureComponent when you have to pass any children inside of it.
-## PureComponent and selectors
-Sometimes you can write or encounter a selector written like this:
-`const getLocations = (state: AppState) => state.locations || [];`
-Now, if you map the value from such a selector to your PureComponent, then you are going to get a new instance of an empty array assigned now and then which also defeats the purpose of PureComponent’s special implementation.
-To fix this on the side of PureComponent, make sure your component has a default value for a prop that could potentially be getting an undefined value:
-```
-static defaultProps = {
-    locations: [],
-}
-```
-On the side of the selector you have to either use memoization, or return a closure-defined empty array (the same over multiple runs), or just return undefined. Either way, make sure that the selector returns the same result given the same input multiple times in a row.
-## PureComponent and callback props
-Again, <MyComponent onClick={e => alert(‘hey’)} /> receives a new instance of the function on each execution. The common pattern to avoid this is to store the handler instance as a field within the instance of the consumer class, like this:
-```
-class MyParentComponent extends PureComponent {
-    handleClick = e => alert(‘hey’);
- 
-    render() {
-        return <MyComponent onClick={this.handleClick} />;
-    }
-}
-```
-## Any component and DOM events
-Similarly to previous if the event handler is generated mindlessly on each run, apart from making the PureComponent ineffective it also leads to assigning a new event handler to the underlying DOM node, which is even more expensive in terms of performance leaking. Please watch your handlers.
-## Avoid unnecessary ownProps in mapDispatchToProps
-Once you define the second argument to mapDispatchToProps, it will be called on each time any of the component's ownProps changes, and thus all the lambda functions you create in mapDispatchToProps will be recreated. This could also lead to unnecessary DOM event reassignments (if those actions are used directly as DOM event handlers).
-## Avoid creating memoized selectors against functions with global state parameter
-The global state: AppState reference changes all the time, on each state update. Thus, creating a memoized selector provides for such a function practically zero benefits, while preventing some (potentially significant) amounts of memory from garbage collection.
-```
-// Good
-export const selectCountries = (state: AppState) => state.countries;
- 
-export const selectFirstCountry = createSelector(
-    selectCountries,
-    countries => countries && countries[0]
-);
- 
-// Bad
-export const selectCountries = memoize((state: AppState) => state.countries);
 ```
