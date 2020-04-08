@@ -1,10 +1,10 @@
 # Naming and code structure
 ## Casing
-We use PascalCase for React Component names and TypeScript entity names such as of type, interface, class, enum etc.
+We use **PascalCase** for React Component names and TypeScript entity names such as of type, interface, class, enum etc.
 
-We use camelCase for local variable names, object props, function arguments, class members, function names, global scope constants, JSX attributes etc.
+We use **camelCase** for local variable names, object props, function arguments, class members, function names, global scope constants, JSX attributes etc.
 
-Sometimes we use SCREAMING_SNAKE_CASE for constants designating reusable special values being hard-coded with string or number literals.
+Sometimes we use **SCREAMING_SNAKE_CASE** for constants designating reusable special values being hard-coded with string or number literals.
 
 Neither Hungarian notation nor snake_case is not applicable to our code-base.
 
