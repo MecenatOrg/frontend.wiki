@@ -77,6 +77,14 @@ https://react-bootstrap.github.io/components/alerts
 
 Components to use: Grid section https://react-bootstrap.github.io/layout/grid/
 
+```
+<Container>
+  <Row>
+    <Col>1 of 1</Col>
+  </Row>
+</Container>
+```
+
 ## Selector library (selectors.ts file)
 **reselect**
 https://github.com/reduxjs/reselect
