@@ -128,7 +128,7 @@ console.log(totalSelector(exampleState))    // { total: 2.322 }
 
 # Naming and code structure
 ## Commit and branch name
-**commit** -_ feat(/fix/refactor/revert): add new feature _
+**commit** - _feat(/fix/refactor/revert): add new feature_
 
 e.g. `fix: repair broken navigation on mobile`
 
