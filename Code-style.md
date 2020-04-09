@@ -38,7 +38,7 @@ https://www.freecodecamp.org/news/scaling-your-redux-app-with-ducks-6115955638be
 ```
 
 ## State management
-**Redux + redux-thunk **
+**Redux + redux-thunk**
 
 https://medium.com/backticks-tildes/setting-up-a-redux-project-with-create-react-app-e363ab2329b8
 
