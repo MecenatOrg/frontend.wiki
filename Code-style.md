@@ -1,3 +1,121 @@
+# Tools and architecture
+## Folder structure
+**Duck pattern**
+
+https://www.freecodecamp.org/news/scaling-your-redux-app-with-ducks-6115955638be/
+
+```
+├──shared/
+ ├── components/
+   ├── MySharedFeature
+    ├── index.ts
+    ├── component.tsx
+    ├── tests.ts
+    ├── types.ts
+    ├── utils.ts
+    ├── styles.ts
+  ├── utils.ts
+├── pages/
+ ├── HomePage
+  ├── index.ts
+  ├── utils.ts
+  ├── actions.ts
+  ├── reducers.ts
+  ├── selectors.ts
+  ├── components/
+   ├── MyFeature1
+    ├── index.ts
+    ├── component.tsx
+    ├── tests.ts
+    ├── types.ts
+    ├── styles.ts
+   ├── MyFeature2
+    ├── index.ts
+    ├── component.tsx
+    ├── tests.ts
+    ├── types.ts
+    ├── styles.ts
+```
+
+## State management
+**Redux + redux-thunk **
+
+https://medium.com/backticks-tildes/setting-up-a-redux-project-with-create-react-app-e363ab2329b8
+
+https://github.com/reduxjs/redux-thunk
+
+## CSS in js
+**styled-components**
+
+```
+const Button = styled.a`
+  /* This renders the buttons above... Edit me! */
+  display: inline-block;
+  border-radius: 3px;
+  padding: 0.5rem 0;
+  margin: 0.5rem 1rem;
+  width: 11rem;
+  background: transparent;
+  color: white;
+  border: 2px solid white;
+
+  /* The GitHub button is a primary button
+   * edit this to target it specifically! */
+  ${props => props.primary && css`
+    background: white;
+    color: palevioletred;
+  `}
+`
+```
+
+## CSS framework
+**Bootstrap**
+
+https://react-bootstrap.github.io/components/alerts
+
+Components to use: Grid section https://react-bootstrap.github.io/layout/grid/
+
+## Selector library
+**reselect**
+https://github.com/reduxjs/reselect
+```
+import { createSelector } from 'reselect'
+
+const shopItemsSelector = state => state.shop.items
+const taxPercentSelector = state => state.shop.taxPercent
+
+const subtotalSelector = createSelector(
+  shopItemsSelector,
+  items => items.reduce((acc, item) => acc + item.value, 0)
+)
+
+const taxSelector = createSelector(
+  subtotalSelector,
+  taxPercentSelector,
+  (subtotal, taxPercent) => subtotal * (taxPercent / 100)
+)
+
+export const totalSelector = createSelector(
+  subtotalSelector,
+  taxSelector,
+  (subtotal, tax) => ({ total: subtotal + tax })
+)
+
+let exampleState = {
+  shop: {
+    taxPercent: 8,
+    items: [
+      { name: 'apple', value: 1.20 },
+      { name: 'orange', value: 0.95 },
+    ]
+  }
+}
+
+console.log(subtotalSelector(exampleState)) // 2.15
+console.log(taxSelector(exampleState))      // 0.172
+console.log(totalSelector(exampleState))    // { total: 2.322 }
+```
+
 # Naming and code structure
 ## Casing
 We use **PascalCase** for React Component names and TypeScript entity names such as of type, interface, class, enum etc.
@@ -17,14 +135,7 @@ export * as MyComponent from './MyComponent'
 // Bad
 export const MyComponent = () => <span>MyComponent</span>
 ```
-## Also use index files to bind State and Component
-Components should be self-contained and decoupled from global state. Likewise, state should also not include anything else other than state business logic.
-```
-import Component from './container'
-import addState from './state'
- 
-export default addState(Component)
-```
+
 ## Selectors naming
 Name selectors with "selectSomething" and selector creator functions with "createSomethingSelector", e.g.:
 ```
@@ -135,27 +246,7 @@ const selectValue = createSelector(
  
 const value: string = selectValue(state); // typing here is excessive
 ```
-## Dependency tree within the codebase
-Please try to keep the dependency tree close to the actual multitree structure, not a directed graph.
-This way we'll keep the application behavior more predictable, and regression testing easier to project, rather than having everything uncontrollably depend on anything.
-Namely:
-```
-\shared
-    -- sharedFile.tsx
- 
-features
-    -- feature1
-        -- feature1File.tsx
-        -- utils.ts
-    -- feature2
-        -- feature2File.tsx
-```
-With the file structure like that, it IS alright to import
-●	sharedFile.tsx from any occasions feature folder, because shared is actually shared
-●	utils.ts from feature1File.tsx, because utils are local and specific to feature1 folder
-It's NOT alright to import
-●	utils.ts from sharedFile.tsx, because utils are specific for very particular non-shared code. If you want to reuse it, consider moving the required utils code into shared folder
-●	feature1File.tsx from feature2File.tsx, because features must be isolated from each other. If you want to reuse some code there, consider moving the required code into shared
+
 ## Redux action naming
 The current agreement on the project is to follow this pattern for naming actions:
 @@feature/sub-area/DO_SOMETHING[_SUFFIX]
@@ -198,13 +289,7 @@ class Counter extends Component<Props, State> {
     }
 }
 ```
-## CSS styling
-CSS styling is done within the toolkit provided by the aforementioned library except for these cases:
-●	there's a dynamic value provided from JS context potentially having 100+ of different variations, for example width calculated dynamically; in this case, it's better to put such a value into the style attribute, so that we won't have 100+ of new CSS classes injected dynamically into the page which is a potential performance issue.
-●	the target element lies outside the React control, for example the <html> or <body> tag; for these we could have some global style setters.
-## The use of React.Fragment
-We agreed that there's no difference whether or not to use <>{...}</> or <React.Fragment>{...}</React.Fragment>.
-Use whatever fits your liking.
+
 ## Functional components vs class components
 We strive to use functional components over their class analogues whenever it's possible.
 Use React.memo(...) once you want an analogue of React.PureComponent.
