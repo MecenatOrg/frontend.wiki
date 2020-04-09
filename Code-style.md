@@ -128,11 +128,13 @@ console.log(totalSelector(exampleState))    // { total: 2.322 }
 
 # Naming and code structure
 ## Commit and branch name
-**commit** - feat(/fix/refactor/revert): add new feature 
-e.g. fix: repair broken navigation on mobile
+**commit** - **feat(/fix/refactor/revert)**: add new feature 
 
-**branch** - feat/my-feature
-e.g. feat/small-card
+e.g. `fix: repair broken navigation on mobile`
+
+**branch** - **feat**/my-feature
+
+e.g. `feat/small-card`
 
 ## Casing
 We use **PascalCase** for React Component names and TypeScript entity names such as of type, interface, class, enum etc.
