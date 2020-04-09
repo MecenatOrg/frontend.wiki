@@ -12,7 +12,6 @@ https://www.freecodecamp.org/news/scaling-your-redux-app-with-ducks-6115955638be
     ├── component.tsx
     ├── tests.ts
     ├── types.ts
-    ├── utils.ts
     ├── styles.ts
   ├── utils.ts
 ├── pages/
