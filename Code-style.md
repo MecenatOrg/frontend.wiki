@@ -37,14 +37,16 @@ https://www.freecodecamp.org/news/scaling-your-redux-app-with-ducks-6115955638be
     ├── styles.ts
 ```
 
-## State management
+## State management (actions.ts, reducers.ts file)
 **Redux + redux-thunk**
 
 https://medium.com/backticks-tildes/setting-up-a-redux-project-with-create-react-app-e363ab2329b8
 
+https://medium.com/@peatiscoding/typescripts-with-redux-redux-thunk-recipe-fcce4ffca405
+
 https://github.com/reduxjs/redux-thunk
 
-## CSS in js
+## CSS in js (styles.ts file)
 **styled-components**
 
 ```
@@ -75,7 +77,7 @@ https://react-bootstrap.github.io/components/alerts
 
 Components to use: Grid section https://react-bootstrap.github.io/layout/grid/
 
-## Selector library
+## Selector library (selectors.ts file)
 **reselect**
 https://github.com/reduxjs/reselect
 ```
@@ -247,18 +249,6 @@ const selectValue = createSelector(
 const value: string = selectValue(state); // typing here is excessive
 ```
 
-## Redux action naming
-The current agreement on the project is to follow this pattern for naming actions:
-@@feature/sub-area/DO_SOMETHING[_SUFFIX]
-where optional suffix could be SUCCESS or ERROR, designating the anchor point for reaction to either action success or error respectively.
-Example:
-```
-export enum ActionTypes {
-    LOAD_CONTENT = '@@occasion/content/LOAD_CONTENT',
-    LOAD_CONTENT_SUCCESS = "@@occasion/content/LOAD_CONTENT_SUCCESS",
-    LOAD_CONTENT_ERROR = "@@occasion/content/LOAD_CONTENT_ERROR"
-}
-```
 # React specifics
 ## Avoid using deprecated lifecycle methods
 The lifecycle methods below will be deprecated completely in React 17. Please avoid using them in your code.
