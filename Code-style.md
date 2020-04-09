@@ -126,6 +126,11 @@ console.log(taxSelector(exampleState))      // 0.172
 console.log(totalSelector(exampleState))    // { total: 2.322 }
 ```
 
+## Typescript
+We are using Typescript
+
+https://levelup.gitconnected.com/usetypescript-a-complete-guide-to-react-hooks-and-typescript-db1858d1fb9c
+
 # Naming and code structure
 ## Commit and branch name
 **commit** - _feat(/fix/refactor/revert): add new feature_
