@@ -21,6 +21,7 @@ https://www.freecodecamp.org/news/scaling-your-redux-app-with-ducks-6115955638be
   ├── actions.ts
   ├── reducers.ts
   ├── selectors.ts
+  ├── types.ts
   ├── components/
    ├── MyFeature1
     ├── index.ts
