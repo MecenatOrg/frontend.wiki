@@ -131,16 +131,6 @@ We are using Typescript
 
 https://levelup.gitconnected.com/usetypescript-a-complete-guide-to-react-hooks-and-typescript-db1858d1fb9c
 
-# Naming and code structure
-## Commit and branch name
-**commit** - _feat(/fix/refactor/revert): add new feature_
-
-e.g. `fix: repair broken navigation on mobile`
-
-**branch** - _feat/my-feature_
-
-e.g. `feat/small-card`
-
 ## Casing
 We use **PascalCase** for React Component names and TypeScript entity names such as of type, interface, class, enum etc.
 
